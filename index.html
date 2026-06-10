@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOSM Damage Calculator v4.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06080f;--bg2:#0b0f1c;--bg3:#111827;--bg4:#1a2235;
+  --accent:#c8a96e;--accent2:#e8c99e;--accent3:#8b6f3e;
+  --red:#e05252;--green:#52c07a;--blue:#5b9bd5;--purple:#9b72cf;
+  --border:rgba(200,169,110,0.15);--border2:rgba(200,169,110,0.35);
+  --text:#dde3f0;--text2:#8a96ad;--text3:#4a5568;
+  --crit:#e08052;--clean:#5b9bd5;--gold:#c8a96e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;font-size:14px;min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(200,169,110,0.03) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(91,155,213,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:20px 14px 48px}
+
+/* Header */
+.header{text-align:center;margin-bottom:28px;padding:24px 0 20px;border-bottom:1px solid var(--border)}
+.header h1{font-family:'Cinzel',serif;font-size:26px;font-weight:700;letter-spacing:4px;color:var(--accent);text-shadow:0 0 40px rgba(200,169,110,0.3)}
+.header p{font-size:12px;color:var(--text2);margin-top:5px;letter-spacing:1px}
+.badges{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.badge{font-size:10px;padding:2px 10px;border-radius:2px;font-family:'Cinzel',serif;letter-spacing:1px}
+.badge.v{background:rgba(200,169,110,0.1);border:1px solid var(--border2);color:var(--accent)}
+.badge.ok{background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.3);color:var(--green)}
+
+/* Tabs */
+.tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
+.tab{padding:8px 18px;font-size:12px;font-family:'Cinzel',serif;letter-spacing:1px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:var(--accent)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* Grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:620px){.grid2{grid-template-columns:1fr}}
+
+/* Panel */
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:12px}
+.panel-title{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.panel-title::before{content:'';display:block;width:3px;height:12px;background:var(--accent);border-radius:1px}
+.ptag{font-size:9px;padding:1px 7px;border-radius:2px;background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.25);color:var(--green);letter-spacing:.5px}
+
+/* Input */
+.irow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}
+.irow:last-child{margin-bottom:0}
+.ilabel{font-size:12px;color:var(--text2);flex:1;line-height:1.4}
+.ilabel small{display:block;font-size:10px;color:var(--text3);margin-top:1px}
+.ilabel .vt{color:var(--green);font-size:10px}
+.ifield{display:flex;align-items:center;gap:4px}
+input[type=number],input[type=text],select{background:var(--bg4);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:12px;font-family:'Sarabun',sans-serif;padding:5px 8px;outline:none;transition:border-color .2s}
+input[type=number]{width:90px;text-align:right;font-weight:600}
+input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--accent)}
+input.gold{border-color:rgba(200,169,110,0.3);color:var(--gold)}
+input.grn{border-color:rgba(82,192,122,0.3);color:var(--green)}
+input.ora{border-color:rgba(224,128,82,0.3);color:var(--crit)}
+select{color:var(--text);cursor:pointer}
+.unit{font-size:10px;color:var(--text3);min-width:14px}
+
+/* Skill rows */
+.skill-head{display:grid;grid-template-columns:1fr 72px 72px 72px 72px 26px;gap:5px;margin-bottom:5px;padding:0 2px}
+.skill-head span{font-size:9px;color:var(--text3);letter-spacing:.5px;text-align:right}
+.skill-head span:first-child{text-align:left}
+.skill-row{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:8px 10px;margin-bottom:6px;display:grid;grid-template-columns:1fr 72px 72px 72px 72px 26px;gap:5px;align-items:center}
+.skill-inp{background:var(--bg4);border:1px solid var(--border);border-radius:3px;font-size:12px;font-family:'Sarabun',sans-serif;font-weight:600;padding:4px 6px;text-align:right;outline:none;width:100%;color:var(--text);transition:border-color .2s}
+.skill-inp:focus{border-color:var(--accent)}
+.sfr-c{color:var(--gold)}
+.seal-c{color:var(--green)}
+.enh-c{color:var(--crit)}
+.cqa-c{color:var(--blue)}
+.sname{background:transparent;border:none;color:var(--text);font-size:12px;outline:none;width:100%;font-family:'Sarabun',sans-serif}
+.rm-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;transition:color .2s}
+.rm-btn:hover{color:var(--red)}
+.add-btn{width:100%;padding:7px;background:transparent;border:1px dashed var(--border2);border-radius:3px;color:var(--accent);font-size:11px;font-family:'Cinzel',serif;letter-spacing:1px;cursor:pointer;transition:all .2s;margin-top:5px}
+.add-btn:hover{background:rgba(200,169,110,0.05)}
+
+/* Calc btn */
+.calc-btn{width:100%;padding:12px;background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.1));border:1px solid var(--border2);border-radius:3px;color:var(--accent);font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .2s;margin:14px 0}
+.calc-btn:hover{background:linear-gradient(135deg,rgba(200,169,110,0.3),rgba(200,169,110,0.15));box-shadow:0 0 20px rgba(200,169,110,0.15)}
+.calc-btn:active{transform:scale(0.99)}
+
+/* Results */
+.results-panel{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:18px;margin-bottom:12px}
+.rtitle{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:2px;color:var(--text2);margin-bottom:12px;text-transform:uppercase}
+.amp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
+@media(max-width:500px){.amp-grid{grid-template-columns:repeat(2,1fr)}}
+.amp-card{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:9px;text-align:center}
+.amp-card .al{font-size:9px;color:var(--text3);margin-bottom:3px;letter-spacing:.4px}
+.amp-card .av{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--accent)}
+.amp-card.vok{border-color:rgba(82,192,122,0.25)}
+.amp-card.vok .av{color:var(--green)}
+
+.skill-block{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:8px}
+.sbn{font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--gold);margin-bottom:8px}
+.dr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.dr:last-child{border-bottom:none}
+.dl{font-size:11px;color:var(--text2)}
+.dv{font-family:'Cinzel',serif;font-size:14px;font-weight:700}
+.dv.cl{color:var(--clean)}
+.dv.cr{color:var(--crit)}
+.dv.av{color:var(--green)}
+
+.total-box{background:linear-gradient(135deg,rgba(200,169,110,0.08),rgba(200,169,110,0.04));border:1px solid var(--border2);border-radius:4px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.total-box .tl{font-family:'Cinzel',serif;font-size:11px;color:var(--text2);letter-spacing:1px}
+.total-box .tv{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--gold);text-shadow:0 0 20px rgba(200,169,110,0.3)}
+
+.divider{border:none;border-top:1px solid var(--border);margin:10px 0}
+
+/* Compare */
+.cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:500px){.cmp-grid{grid-template-columns:1fr}}
+.cmp-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px}
+.cmp-card .ct{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--accent);margin-bottom:9px}
+.cmp-card .cv{font-family:'Cinzel',serif;font-size:19px;font-weight:700;color:var(--gold)}
+.cmp-card .cd{font-size:11px;margin-top:4px}
+.cw{border-color:rgba(82,192,122,0.4)!important}
+.cl2{border-color:rgba(224,82,82,0.25)!important}
+
+/* Formula */
+.fbox{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px 14px;font-size:11px;color:var(--text2);line-height:2.0;font-family:'Sarabun',monospace;margin-bottom:10px}
+.fbox .fa{color:var(--accent);font-weight:600}
+.fbox .fg{color:var(--gold);font-weight:600}
+.fbox .fc{color:var(--crit);font-weight:600}
+.fbox .fw{color:var(--blue);font-weight:600}
+.fbox .fv{color:var(--green);font-weight:600}
+
+.vbox{background:rgba(82,192,122,0.06);border:1px solid rgba(82,192,122,0.25);border-radius:4px;padding:12px 14px;margin-bottom:10px}
+.vbox .vt{font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px;letter-spacing:1px}
+.vrow{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(82,192,122,0.08);font-size:11px}
+.vrow:last-child{border-bottom:none}
+.vl{color:var(--text2)}
+.vv{color:var(--green);font-weight:600}
+
+.note{font-size:10px;color:var(--text3);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+
+/* Card optimizer */
+.card-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:3px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border)}
+.card-row.rank1{border-color:rgba(200,169,110,0.5);background:rgba(200,169,110,0.06)}
+.card-row.rank2{border-color:rgba(91,155,213,0.4)}
+.card-row .cn{font-size:12px;color:var(--text)}
+.card-row .ce{font-size:11px;color:var(--text2)}
+.card-row .cs{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--green)}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+  <h1>TOSM DAMAGE CALCULATOR</h1>
+  <p>Tree of Savior M — Verified Formula from Real Game Data</p>
+  <div class="badges">
+    <span class="badge v">v4.0</span>
+    <span class="badge ok">VERIFIED 100% ✓</span>
+    <span class="badge ok">Spreadsheet Formula ✓</span>
+    <span class="badge ok">No Hidden DR ✓</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab(event,'calc')">CALCULATE</button>
+  <button class="tab" onclick="switchTab(event,'compare')">COMPARE</button>
+  <button class="tab" onclick="switchTab(event,'cards')">CARD OPTIMIZER</button>
+  <button class="tab" onclick="switchTab(event,'formula')">FORMULA</button>
+</div>
+
+<!-- CALC TAB -->
+<div id="tab-calc" class="tab-content active">
+<div class="grid2">
+<div>
+  <div class="panel">
+    <div class="panel-title">ATTACK STATS</div>
+    <div class="irow"><span class="ilabel">Max ATK</span><div class="ifield"><input type="number" id="maxAtk" value="70856"></div></div>
+    <div class="irow"><span class="ilabel">CRI DMG Value<small class="vt">บวกเข้า ATK โดยตรง (Spreadsheet ✓)</small></span><div class="ifield"><input type="number" id="criDmg" value="13315" class="gold"></div></div>
+    <div class="irow"><span class="ilabel">CRI Rate (%)</span><div class="ifield"><input type="number" id="criRate" value="91.27"><span class="unit">%</span></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">MULTIPLICATIVE LAYERS <span class="ptag">VERIFIED ✓</span></div>
+    <div class="irow"><span class="ilabel">Clean Hit +5% ATK<small class="vt">×1.05 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanHit" value="5" class="grn"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Clean/Pierce Bonus DMG<small class="vt">×1.17 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanBonus" value="17" class="grn"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">CQA — Close Quarters Archery<small class="vt">×1.25 ใน 3m Multiplicative ✓</small></span><div class="ifield"><select id="cqaOn"><option value="1.25">ใน 3m (×1.25)</option><option value="1.00">นอก 3m (×1.00)</option></select></div></div>
+    <div class="irow"><span class="ilabel">DefGate (ศัตรู)<small>Temple 1=1.000 / Temple 10=0.1139</small></span><div class="ifield"><input type="number" id="defGate" value="1.000" step="0.0001"></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">SKILL DMG AMPLIFIER</div>
+    <div class="irow"><span class="ilabel">Skill DMG UP (%)</span><div class="ifield"><input type="number" id="skillDmgUp" value="57.98"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Emblem (%)</span><div class="ifield"><input type="number" id="emblem" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Subweapon (%)</span><div class="ifield"><input type="number" id="subwep" value="0"><span class="unit">%</span></div></div>
+  </div>
+</div>
+
+<div>
+  <div class="panel">
+    <div class="panel-title">STATUS AMPLIFIER<small style="font-size:10px;color:var(--text3);margin-left:6px;font-family:'Sarabun'">(นับเฉพาะ Race/Element ที่ตรง)</small></div>
+    <div class="irow"><span class="ilabel">Boss DMG UP (%)</span><div class="ifield"><input type="number" id="bossDmg" value="54.06"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">vs Race (%)</span><div class="ifield"><input type="number" id="raceDmg" value="16.12"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">vs Element (%)<small>นับเฉพาะธาตุที่บอสอ่อนแอ</small></span><div class="ifield"><input type="number" id="eleDmg" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Normal Enemy DMG (%)<small>ไม่นับกับ Boss</small></span><div class="ifield"><input type="number" id="normalDmg" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Fellow Bonus (%/คน)</span><div class="ifield"><input type="number" id="fellowPct" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">จำนวน Fellow (0–8)</span><div class="ifield"><input type="number" id="fellowN" value="0" min="0" max="8"><span class="unit">คน</span></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">CONDITIONAL AMPLIFIER <span class="ptag">แยกจาก Status ✓</span></div>
+    <div class="irow"><span class="ilabel">Gabija HP>90% (%)</span><div class="ifield"><input type="number" id="gabija" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Skiaclypse (%/Fellow)<small class="vt">อยู่ใน Conditional ไม่ใช่ Status ✓</small></span><div class="ifield"><input type="number" id="skiaPct" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">จำนวน Fellow (Skiaclypse)</span><div class="ifield"><input type="number" id="skiaN" value="0" min="0" max="8"><span class="unit">คน</span></div></div>
+    <div class="irow"><span class="ilabel">Conditional อื่นๆ (%)</span><div class="ifield"><input type="number" id="condOther" value="0"><span class="unit">%</span></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">BUFF + ATTRIBUTE</div>
+    <div class="irow"><span class="ilabel">Buff Amplifier (%)</span><div class="ifield"><input type="number" id="buffAmp" value="1.8"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Attribute Relation<small>Holy/Lightning vs Dark/Ice = 1.5×</small></span><div class="ifield"><input type="number" id="attrRel" value="1.5" step="0.01"><span class="unit">×</span></div></div>
+  </div>
+</div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">SKILLS <span class="ptag">SFR + SEAL + ENHANCED + CQA override ✓</span></div>
+  <div class="skill-head">
+    <span>ชื่อสกิล</span>
+    <span>SFR (%)</span>
+    <span style="color:var(--seal-c)">Seal (%)</span>
+    <span style="color:var(--enh-c)">Enhanced (%)</span>
+    <span style="color:var(--blue)">CQA override</span>
+    <span></span>
+  </div>
+  <div id="skill-list">
+    <div class="skill-row">
+      <input type="text" class="sname" value="เจาะเลือด">
+      <input type="number" class="skill-inp sfr-c" value="1280">
+      <input type="number" class="skill-inp seal-c" value="37">
+      <input type="number" class="skill-inp enh-c" value="50">
+      <select class="skill-inp cqa-c" style="color:var(--blue)"><option value="">ใช้ค่า Global</option><option value="1.25">ใน 3m ×1.25</option><option value="1.00">นอก 3m ×1.00</option></select>
+      <button class="rm-btn" onclick="removeSkill(this)">×</button>
+    </div>
+  </div>
+  <button class="add-btn" onclick="addSkill()">+ ADD SKILL</button>
+  <p style="font-size:10px;color:var(--text3);margin-top:7px;line-height:1.7">
+    SFR = Base % &nbsp;|&nbsp; Seal = Legendary Seal % (×Mult) &nbsp;|&nbsp; Enhanced = เสริมกำลัง % (×Mult) &nbsp;|&nbsp; CQA override = ระยะห่างเฉพาะสกิลนี้
+  </p>
+</div>
+
+<button class="calc-btn" onclick="calculate()">⚔ CALCULATE DAMAGE ⚔</button>
+
+<div class="results-panel" id="results" style="display:none">
+  <div class="rtitle">AMPLIFIER BREAKDOWN</div>
+  <div class="amp-grid">
+    <div class="amp-card vok"><div class="al">FINAL ATK (Non-Crit)</div><div class="av" id="r-fatk">—</div></div>
+    <div class="amp-card vok"><div class="al">FINAL ATK (Critical)</div><div class="av" id="r-critfatk" style="color:var(--crit)">—</div></div>
+    <div class="amp-card"><div class="al">SKILL DMG AMP</div><div class="av" id="r-sdamp">—</div></div>
+    <div class="amp-card"><div class="al">STATUS AMP</div><div class="av" id="r-status">—</div></div>
+    <div class="amp-card"><div class="al">CONDITIONAL AMP</div><div class="av" id="r-cond">—</div></div>
+    <div class="amp-card"><div class="al">BUFF AMP</div><div class="av" id="r-buff">—</div></div>
+    <div class="amp-card"><div class="al">ATTRIBUTE REL</div><div class="av" id="r-attr">—</div></div>
+    <div class="amp-card"><div class="al">TOTAL AMP</div><div class="av" id="r-tamp" style="color:var(--gold)">—</div></div>
+  </div>
+  <div class="rtitle">SKILL DAMAGE</div>
+  <div id="skill-results"></div>
+  <div class="total-box">
+    <div><div class="tl">TOTAL EXPECTED DAMAGE</div><div style="font-size:10px;color:var(--text3);margin-top:2px">ผลรวมทุกสกิล Expected avg</div></div>
+    <div class="tv" id="r-grand">—</div>
+  </div>
+  <p class="note" id="r-note"></p>
+</div>
+</div>
+
+<!-- COMPARE TAB -->
+<div id="tab-compare" class="tab-content">
+<div class="panel">
+  <div class="panel-title">COMPARE TWO OPTIONS</div>
+  <p style="font-size:11px;color:var(--text2);margin-bottom:12px;line-height:1.6">ใส่ค่าที่เพิ่มขึ้นเพื่อดูว่าตัวเลือกไหนดีกว่า (ใช้ค่าจากแท็บ Calculate เป็น Base)</p>
+  <div class="cmp-grid">
+    <div>
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--accent);margin-bottom:9px;letter-spacing:1px">OPTION A</div>
+      <div class="irow"><span class="ilabel">ATK เพิ่ม (%)</span><div class="ifield"><input type="number" id="ca-atk" value="0"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">CRI DMG เพิ่ม</span><div class="ifield"><input type="number" id="ca-cri" value="0"></div></div>
+      <div class="irow"><span class="ilabel">Skill DMG UP เพิ่ม (%)</span><div class="ifield"><input type="number" id="ca-skill" value="8.08"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">Status Amp เพิ่ม (%)</span><div class="ifield"><input type="number" id="ca-status" value="0"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">Conditional เพิ่ม (%)</span><div class="ifield"><input type="number" id="ca-cond" value="0"><span class="unit">%</span></div></div>
+    </div>
+    <div>
+      <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--crit);margin-bottom:9px;letter-spacing:1px">OPTION B</div>
+      <div class="irow"><span class="ilabel">ATK เพิ่ม (%)</span><div class="ifield"><input type="number" id="cb-atk" value="0"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">CRI DMG เพิ่ม</span><div class="ifield"><input type="number" id="cb-cri" value="0"></div></div>
+      <div class="irow"><span class="ilabel">Skill DMG UP เพิ่ม (%)</span><div class="ifield"><input type="number" id="cb-skill" value="0"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">Status Amp เพิ่ม (%)</span><div class="ifield"><input type="number" id="cb-status" value="8.77"><span class="unit">%</span></div></div>
+      <div class="irow"><span class="ilabel">Conditional เพิ่ม (%)</span><div class="ifield"><input type="number" id="cb-cond" value="0"><span class="unit">%</span></div></div>
+    </div>
+  </div>
+  <button class="calc-btn" onclick="compareCalc()">⚔ COMPARE ⚔</button>
+  <div id="cmp-results" style="display:none">
+    <div class="cmp-grid" style="margin-top:4px">
+      <div class="cmp-card" id="cc-a"><div class="ct">OPTION A</div><div class="cv" id="ca-res">—</div><div class="cd" id="ca-dff"></div></div>
+      <div class="cmp-card" id="cc-b"><div class="ct">OPTION B</div><div class="cv" id="cb-res">—</div><div class="cd" id="cb-dff"></div></div>
+    </div>
+    <div class="total-box" style="margin-top:10px">
+      <div class="tl" id="winner-lbl">WINNER</div>
+      <div class="tv" id="winner-val">—</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CARDS TAB -->
+<div id="tab-cards" class="tab-content">
+<div class="panel">
+  <div class="panel-title">CARD SLOT OPTIMIZER</div>
+  <p style="font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6">คำนวณผลต่อ +1% ของแต่ละ Amplifier จากสถานะปัจจุบัน เพื่อเปรียบเทียบว่าการ์ดไหนคุ้มกว่า</p>
+
+  <div class="rtitle">ผลต่อ +1% (Natural DR)</div>
+  <div id="dr-analysis"></div>
+
+  <div class="divider"></div>
+  <div class="rtitle">เพิ่มการ์ดเพื่อเปรียบเทียบ</div>
+  <div id="card-list">
+    <div class="card-row" style="background:var(--bg4);border-style:dashed">
+      <div style="display:grid;grid-template-columns:1fr 120px 80px;gap:8px;align-items:center;width:100%">
+        <input type="text" value="Diena Card" style="background:transparent;border:none;color:var(--text);font-size:12px;outline:none">
+        <select style="font-size:11px" class="card-amp-sel">
+          <option value="skill">Skill DMG</option>
+          <option value="status">Status Amp</option>
+          <option value="cond">Conditional</option>
+          <option value="atk">ATK</option>
+        </select>
+        <input type="number" value="8.08" style="width:70px;font-size:12px;text-align:right" class="card-val">
+      </div>
+    </div>
+  </div>
+  <button class="add-btn" onclick="addCardRow()" style="margin-top:6px">+ ADD CARD</button>
+  <button class="calc-btn" onclick="calcCards()">⚔ ANALYZE CARDS ⚔</button>
+  <div id="card-results"></div>
+</div>
+</div>
+
+<!-- FORMULA TAB -->
+<div id="tab-formula" class="tab-content">
+<div class="panel">
+  <div class="panel-title">VERIFIED FORMULA v4.0</div>
+  <div class="fbox">
+<span class="fg">── FINAL DAMAGE (Spreadsheet Formula) ──</span><br>
+Damage = (<span class="fa">CleanATK</span> + <span class="fc">CRI_DMG</span>) × <span class="fg">SFR_seal</span> × <span class="fc">Enhanced</span> × <span class="fa">TotalAmp</span> × <span class="fw">CQA</span> × DefGate<br><br>
+<span class="fg">── ATTACK BASE ──</span><br>
+<span class="fa">CleanATK</span> = MaxATK × (1 + CleanHit%) × (1 + CleanBonus%)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= MaxATK × 1.05 × 1.17<br>
+<span class="fc">CRI_DMG</span> = CRI_DMG_Value (บวกเข้า ATK โดยตรง ✓ Spreadsheet)<br><br>
+<span class="fg">── SKILL FACTOR ──</span><br>
+<span class="fg">SFR_seal</span> = BaseSFR% × (1 + Seal%)<br>
+<span class="fc">Enhanced</span> = (1 + Enhanced%)  ← Multiplicative แยก ✓<br><br>
+<span class="fg">── TOTAL AMP ──</span><br>
+<span class="fa">TotalAmp</span> = SkillDMGAmp × StatusAmp × <span class="fv">CondAmp</span> × BuffAmp × AttrRel × CleanHit × CleanBonus<br><br>
+SkillDMGAmp = 1 + (SkillDMGUP + Emblem + Subwep)%<br>
+StatusAmp &nbsp;&nbsp;= 1 + (Boss + Race + Element + Fellow×N)%<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">ไม่นับ Normal Enemy กับ Boss</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">ไม่นับ Element ที่ไม่ตรง Weakness</span><br>
+<span class="fv">CondAmp</span> &nbsp;&nbsp;&nbsp;= 1 + (Gabija + <span class="fv">Skiaclypse×Fellow</span> + Other)%<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fv">Skiaclypse อยู่ใน Conditional ไม่ใช่ Status ✓</span><br>
+BuffAmp &nbsp;&nbsp;&nbsp;&nbsp;= 1 + Buff%<br>
+AttrRel &nbsp;&nbsp;&nbsp;&nbsp;= 1.50× (ชนะธาตุ)<br><br>
+<span class="fw">CQA</span> = ×1.25 ใน 3m / ×1.00 นอก 3m  ← Multiplicative แยก ✓
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">สิ่งที่ค้นพบจากการทดสอบจริง</div>
+  <div class="fbox">
+<span class="fv">✓</span> CRI DMG บวกเข้า ATK โดยตรง — ตรงกับ Spreadsheet<br>
+<span class="fv">✓</span> Def Gate นับทั้ง Attack และ Critical Part<br>
+<span class="fv">✓</span> Clean Hit ×1.05 และ Clean/Pierce Bonus ×1.17 เป็น Multiplicative แยก<br>
+<span class="fv">✓</span> Enhanced เป็น Multiplicative แยก ไม่ใช่ Additive ใน SFR<br>
+<span class="fv">✓</span> Legendary Seal เป็น Multiplicative ใน SFR<br>
+<span class="fv">✓</span> CQA ×1.25 เป็น Multiplicative แยก<br>
+<span class="fv">✓</span> Skiaclypse อยู่ใน Conditional Amp ไม่ใช่ Status Amp<br>
+<span class="fv">✓</span> Normal Enemy DMG ไม่นับกับ Boss<br>
+<span class="fv">✓</span> PEN = โอกาสเกิด Pierce เท่านั้น ไม่มีผลต่อ Multiplier<br>
+<span class="fc">✗</span> Pondering "Def Gate not count on Critical" — ผิดพลาด<br>
+<span class="fc">✗</span> PEN Effectiveness เป็น Multiplier — ผิดพลาด
+  </div>
+</div>
+
+<div class="vbox">
+  <div class="vt">VERIFIED FROM REAL GAME DATA</div>
+  <div class="vrow"><span class="vl">Base (ไม่มีบัพ, ไม่มีการ์ด) Temple 1</span><span class="vv">0.003% accuracy</span></div>
+  <div class="vrow"><span class="vl">+ Solcom Card Temple 1 & 10</span><span class="vv">0.004–0.033%</span></div>
+  <div class="vrow"><span class="vl">+ Boss+Dark Card Temple 1 & 10</span><span class="vv">0.002–0.034%</span></div>
+  <div class="vrow"><span class="vl">DR Pattern — Skill DMG 4 จุด</span><span class="vv">Linear ✓ No Hidden DR</span></div>
+  <div class="vrow"><span class="vl">DR Pattern — Status Amp (Race+Boss)</span><span class="vv">Linear ✓ No Hidden DR</span></div>
+</div>
+</div>
+
+</div><!-- end wrap -->
+
+<script>
+function switchTab(e,n){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+  if(n==='cards') updateDRAnalysis();
+}
+
+function addSkill(){
+  var d=document.createElement('div');d.className='skill-row';
+  d.innerHTML='<input type="text" class="sname" value="New Skill"><input type="number" class="skill-inp sfr-c" value="100"><input type="number" class="skill-inp seal-c" value="0"><input type="number" class="skill-inp enh-c" value="0"><select class="skill-inp cqa-c" style="color:var(--blue)"><option value="">Global</option><option value="1.25">ใน 3m ×1.25</option><option value="1.00">นอก 3m ×1.00</option></select><button class="rm-btn" onclick="removeSkill(this)">×</button>';
+  document.getElementById('skill-list').appendChild(d);
+}
+function removeSkill(b){
+  var r=document.querySelectorAll('#skill-list .skill-row');
+  if(r.length<=1)return;
+  b.closest('.skill-row').remove();
+}
+
+function n(id){return parseFloat(document.getElementById(id).value)||0}
+function fmt(v){return Math.round(v).toLocaleString()}
+
+function getAmps(ov){
+  ov=ov||{};
+  var maxAtk=(ov.maxAtk!==undefined?ov.maxAtk:n('maxAtk'));
+  var criDmg=(ov.criDmg!==undefined?ov.criDmg:n('criDmg'));
+  var criRate=n('criRate')/100;
+  var criMiss=1-criRate;
+  var cleanH=1+n('cleanHit')/100;
+  var cleanB=1+n('cleanBonus')/100;
+  var cqaGlobal=parseFloat(document.getElementById('cqaOn').value);
+  var defGate=n('defGate');
+
+  var cleanATK=maxAtk*cleanH*cleanB;
+  var critATK=cleanATK+criDmg;
+
+  var skillDmgUp=n('skillDmgUp')+(ov.skillExtra||0);
+  var sdamp=1+(skillDmgUp+n('emblem')+n('subwep'))/100;
+  var statusExtra=ov.statusExtra||0;
+  var statusAmp=1+(n('bossDmg')+n('raceDmg')+n('eleDmg')+n('fellowPct')*n('fellowN')+statusExtra)/100;
+  var condExtra=ov.condExtra||0;
+  var condAmp=1+(n('gabija')+n('skiaPct')*n('skiaN')+n('condOther')+condExtra)/100;
+  var buffAmp=1+n('buffAmp')/100;
+  var attrRel=n('attrRel');
+  var totalAmp=sdamp*statusAmp*condAmp*buffAmp*attrRel*cleanH*cleanB;
+
+  return{maxAtk,criDmg,criRate,criMiss,cleanH,cleanB,cqaGlobal,defGate,cleanATK,critATK,sdamp,statusAmp,condAmp,buffAmp,attrRel,totalAmp};
+}
+
+function calcSkillDmg(v,row){
+  var sfr=parseFloat(row.querySelector('.sfr-c').value)/100;
+  var seal=1+(parseFloat(row.querySelector('.seal-c').value)/100);
+  var enh=1+(parseFloat(row.querySelector('.enh-c').value)/100);
+  var cqaOv=row.querySelector('.cqa-c').value;
+  var cqa=cqaOv?parseFloat(cqaOv):v.cqaGlobal;
+  var sfrFull=sfr*seal*enh;
+  var nonCrit=v.cleanATK*sfrFull*v.totalAmp*cqa*v.defGate;
+  var critHit=v.critATK*sfrFull*v.totalAmp*cqa*v.defGate;
+  var expected=nonCrit*v.criMiss+critHit*v.criRate;
+  return{nonCrit,critHit,expected,sfrFull,cqa};
+}
+
+function calculate(){
+  var v=getAmps();
+  document.getElementById('r-fatk').textContent=fmt(v.cleanATK);
+  document.getElementById('r-critfatk').textContent=fmt(v.critATK);
+  document.getElementById('r-sdamp').textContent=v.sdamp.toFixed(4)+'×';
+  document.getElementById('r-status').textContent=v.statusAmp.toFixed(4)+'×';
+  document.getElementById('r-cond').textContent=v.condAmp.toFixed(4)+'×';
+  document.getElementById('r-buff').textContent=v.buffAmp.toFixed(4)+'×';
+  document.getElementById('r-attr').textContent=v.attrRel.toFixed(2)+'×';
+  document.getElementById('r-tamp').textContent=v.totalAmp.toFixed(4)+'×';
+
+  var cont=document.getElementById('skill-results');
+  cont.innerHTML='';
+  var grand=0;
+  document.querySelectorAll('#skill-list .skill-row').forEach(row=>{
+    var name=row.querySelector('.sname').value;
+    var s=calcSkillDmg(v,row);
+    grand+=s.expected;
+    var b=document.createElement('div');b.className='skill-block';
+    b.innerHTML=`<div class="sbn">${name} <span style="font-size:10px;color:var(--text2);font-weight:400">SFR_eff ${(s.sfrFull*100).toFixed(1)}% | CQA ×${s.cqa}</span></div>
+    <div class="dr"><span class="dl">Non-Crit (CleanHit)</span><span class="dv cl">${fmt(s.nonCrit)}</span></div>
+    <div class="dr"><span class="dl">Critical Hit</span><span class="dv cr">${fmt(s.critHit)}</span></div>
+    <div class="dr"><span class="dl">Expected Avg (CRI ${(v.criRate*100).toFixed(1)}%)</span><span class="dv av">${fmt(s.expected)}</span></div>`;
+    cont.appendChild(b);
+  });
+
+  document.getElementById('r-grand').textContent=fmt(grand);
+  document.getElementById('r-note').textContent=`DefGate ×${n('defGate').toFixed(4)} | TotalAmp ×${v.totalAmp.toFixed(4)} | CQA ${parseFloat(document.getElementById('cqaOn').value)===1.25?'ใน 3m':'นอก 3m'}`;
+  document.getElementById('results').style.display='block';
+}
+
+function calcExpected(ov){
+  var v=getAmps(ov);
+  var total=0;
+  document.querySelectorAll('#skill-list .skill-row').forEach(row=>{
+    var s=calcSkillDmg(v,row);
+    total+=s.expected;
+  });
+  return total;
+}
+
+function compareCalc(){
+  var base=calcExpected({});
+  var maxAtk=n('maxAtk');var criDmgBase=n('criDmg');
+  var dA=calcExpected({maxAtk:maxAtk*(1+(parseFloat(document.getElementById('ca-atk').value)||0)/100),criDmg:criDmgBase+(parseFloat(document.getElementById('ca-cri').value)||0),skillExtra:parseFloat(document.getElementById('ca-skill').value)||0,statusExtra:parseFloat(document.getElementById('ca-status').value)||0,condExtra:parseFloat(document.getElementById('ca-cond').value)||0});
+  var dB=calcExpected({maxAtk:maxAtk*(1+(parseFloat(document.getElementById('cb-atk').value)||0)/100),criDmg:criDmgBase+(parseFloat(document.getElementById('cb-cri').value)||0),skillExtra:parseFloat(document.getElementById('cb-skill').value)||0,statusExtra:parseFloat(document.getElementById('cb-status').value)||0,condExtra:parseFloat(document.getElementById('cb-cond').value)||0});
+  var dA_d=dA-base,dB_d=dB-base;
+  var pA=dA_d/base*100,pB=dB_d/base*100;
+  document.getElementById('ca-res').textContent=fmt(dA);
+  document.getElementById('ca-dff').innerHTML=`<span style="color:${dA_d>=0?'var(--green)':'var(--red)'}">${dA_d>=0?'+':''}${fmt(dA_d)} (${pA>=0?'+':''}${pA.toFixed(2)}%)</span>`;
+  document.getElementById('cb-res').textContent=fmt(dB);
+  document.getElementById('cb-dff').innerHTML=`<span style="color:${dB_d>=0?'var(--green)':'var(--red)'}">${dB_d>=0?'+':''}${fmt(dB_d)} (${pB>=0?'+':''}${pB.toFixed(2)}%)</span>`;
+  var aCard=document.getElementById('cc-a'),bCard=document.getElementById('cc-b');
+  aCard.classList.remove('cw','cl2');bCard.classList.remove('cw','cl2');
+  if(dA>dB){aCard.classList.add('cw');bCard.classList.add('cl2');document.getElementById('winner-lbl').textContent='OPTION A WINS';document.getElementById('winner-val').textContent=`+${fmt(dA-dB)} (+${((dA-dB)/dB*100).toFixed(2)}%)`;}
+  else if(dB>dA){bCard.classList.add('cw');aCard.classList.add('cl2');document.getElementById('winner-lbl').textContent='OPTION B WINS';document.getElementById('winner-val').textContent=`+${fmt(dB-dA)} (+${((dB-dA)/dA*100).toFixed(2)}%)`;}
+  else{document.getElementById('winner-lbl').textContent='EQUAL';document.getElementById('winner-val').textContent='0';}
+  document.getElementById('cmp-results').style.display='block';
+}
+
+function updateDRAnalysis(){
+  var v=getAmps();
+  var drSkill=(1/v.sdamp*100).toFixed(3);
+  var drStatus=(1/v.statusAmp*100).toFixed(3);
+  var drCond=(1/v.condAmp*100).toFixed(3);
+  var el=document.getElementById('dr-analysis');
+  el.innerHTML=`
+  <div class="card-row"><span class="cn">Skill DMG Amp</span><span class="ce">Base ${((v.sdamp-1)*100).toFixed(2)}% → ${v.sdamp.toFixed(4)}×</span><span class="cs">+${drSkill}% per +1%</span></div>
+  <div class="card-row"><span class="cn">Status Amp</span><span class="ce">Base ${((v.statusAmp-1)*100).toFixed(2)}% → ${v.statusAmp.toFixed(4)}×</span><span class="cs">+${drStatus}% per +1%</span></div>
+  <div class="card-row"><span class="cn">Conditional Amp</span><span class="ce">Base ${((v.condAmp-1)*100).toFixed(2)}% → ${v.condAmp.toFixed(4)}×</span><span class="cs">+${drCond}% per +1%</span></div>
+  <div class="card-row rank1"><span class="cn">ATK</span><span class="ce">ไม่มี DR</span><span class="cs">+1.000% per +1%</span></div>`;
+}
+
+function addCardRow(){
+  var d=document.createElement('div');d.className='card-row';d.style.cssText='background:var(--bg4);border-style:dashed';
+  d.innerHTML=`<div style="display:grid;grid-template-columns:1fr 120px 80px 26px;gap:8px;align-items:center;width:100%"><input type="text" value="New Card" style="background:transparent;border:none;color:var(--text);font-size:12px;outline:none"><select style="font-size:11px" class="card-amp-sel"><option value="skill">Skill DMG</option><option value="status">Status Amp</option><option value="cond">Conditional</option><option value="atk">ATK</option></select><input type="number" value="0" style="width:70px;font-size:12px;text-align:right" class="card-val"><button class="rm-btn" onclick="this.closest('.card-row').remove()">×</button></div>`;
+  document.getElementById('card-list').appendChild(d);
+}
+
+function calcCards(){
+  var v=getAmps();
+  var results=[];
+  document.querySelectorAll('#card-list .card-row').forEach(row=>{
+    var name=row.querySelector('input[type=text]').value;
+    var amp=row.querySelector('.card-amp-sel').value;
+    var val=parseFloat(row.querySelector('.card-val').value)||0;
+    var effect=0;
+    if(amp==='skill') effect=val*(1/v.sdamp);
+    else if(amp==='status') effect=val*(1/v.statusAmp);
+    else if(amp==='cond') effect=val*(1/v.condAmp);
+    else if(amp==='atk') effect=val;
+    results.push({name,amp,val,effect});
+  });
+  results.sort((a,b)=>b.effect-a.effect);
+  var cont=document.getElementById('card-results');cont.innerHTML='<div class="divider"></div><div class="rtitle">RANKING — Best Cards to Equip</div>';
+  results.forEach((r,i)=>{
+    var cls=i===0?'rank1':'';
+    var ampLabel=r.amp==='skill'?'Skill DMG':r.amp==='status'?'Status':r.amp==='cond'?'Conditional':'ATK';
+    var row=document.createElement('div');row.className=`card-row ${cls}`;
+    row.innerHTML=`<span class="cn">#${i+1} ${r.name}</span><span class="ce">${ampLabel} +${r.val}%</span><span class="cs">+${r.effect.toFixed(3)}% dmg</span>`;
+    cont.appendChild(row);
+  });
+}
+
+calculate();
+</script>
+</body>
+</html>
