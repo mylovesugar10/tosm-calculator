@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TOSM Damage Calculator v4.0</title>
+<title>TOSM Damage Calculator v4.1</title>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -18,8 +18,6 @@
 body{background:var(--bg);color:var(--text);font-family:'Sarabun',sans-serif;font-size:14px;min-height:100vh}
 body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(200,169,110,0.03) 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,rgba(91,155,213,0.03) 0%,transparent 60%);pointer-events:none;z-index:0}
 .wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:20px 14px 48px}
-
-/* Header */
 .header{text-align:center;margin-bottom:28px;padding:24px 0 20px;border-bottom:1px solid var(--border)}
 .header h1{font-family:'Cinzel',serif;font-size:26px;font-weight:700;letter-spacing:4px;color:var(--accent);text-shadow:0 0 40px rgba(200,169,110,0.3)}
 .header p{font-size:12px;color:var(--text2);margin-top:5px;letter-spacing:1px}
@@ -27,64 +25,50 @@ body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellips
 .badge{font-size:10px;padding:2px 10px;border-radius:2px;font-family:'Cinzel',serif;letter-spacing:1px}
 .badge.v{background:rgba(200,169,110,0.1);border:1px solid var(--border2);color:var(--accent)}
 .badge.ok{background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.3);color:var(--green)}
-
-/* Tabs */
 .tabs{display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)}
 .tab{padding:8px 18px;font-size:12px;font-family:'Cinzel',serif;letter-spacing:1px;color:var(--text2);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
 .tab:hover{color:var(--accent)}
 .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
 .tab-content{display:none}
 .tab-content.active{display:block}
-
-/* Grid */
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media(max-width:620px){.grid2{grid-template-columns:1fr}}
-
-/* Panel */
 .panel{background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:14px;margin-bottom:12px}
 .panel-title{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;gap:8px}
 .panel-title::before{content:'';display:block;width:3px;height:12px;background:var(--accent);border-radius:1px}
 .ptag{font-size:9px;padding:1px 7px;border-radius:2px;background:rgba(82,192,122,0.1);border:1px solid rgba(82,192,122,0.25);color:var(--green);letter-spacing:.5px}
-
-/* Input */
 .irow{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}
 .irow:last-child{margin-bottom:0}
 .ilabel{font-size:12px;color:var(--text2);flex:1;line-height:1.4}
 .ilabel small{display:block;font-size:10px;color:var(--text3);margin-top:1px}
 .ilabel .vt{color:var(--green);font-size:10px}
+.ilabel .ot{color:var(--crit);font-size:10px}
 .ifield{display:flex;align-items:center;gap:4px}
 input[type=number],input[type=text],select{background:var(--bg4);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:12px;font-family:'Sarabun',sans-serif;padding:5px 8px;outline:none;transition:border-color .2s}
 input[type=number]{width:90px;text-align:right;font-weight:600}
 input[type=number]:focus,input[type=text]:focus,select:focus{border-color:var(--accent)}
 input.gold{border-color:rgba(200,169,110,0.3);color:var(--gold)}
 input.grn{border-color:rgba(82,192,122,0.3);color:var(--green)}
-input.ora{border-color:rgba(224,128,82,0.3);color:var(--crit)}
 select{color:var(--text);cursor:pointer}
 .unit{font-size:10px;color:var(--text3);min-width:14px}
-
-/* Skill rows */
-.skill-head{display:grid;grid-template-columns:1fr 72px 72px 72px 72px 26px;gap:5px;margin-bottom:5px;padding:0 2px}
+/* Skills — ลบ CQA column ออก */
+.skill-head{display:grid;grid-template-columns:1fr 72px 72px 72px 26px;gap:5px;margin-bottom:5px;padding:0 2px}
 .skill-head span{font-size:9px;color:var(--text3);letter-spacing:.5px;text-align:right}
 .skill-head span:first-child{text-align:left}
-.skill-row{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:8px 10px;margin-bottom:6px;display:grid;grid-template-columns:1fr 72px 72px 72px 72px 26px;gap:5px;align-items:center}
+.skill-row{background:var(--bg3);border:1px solid var(--border);border-radius:3px;padding:8px 10px;margin-bottom:6px;display:grid;grid-template-columns:1fr 72px 72px 72px 26px;gap:5px;align-items:center}
 .skill-inp{background:var(--bg4);border:1px solid var(--border);border-radius:3px;font-size:12px;font-family:'Sarabun',sans-serif;font-weight:600;padding:4px 6px;text-align:right;outline:none;width:100%;color:var(--text);transition:border-color .2s}
 .skill-inp:focus{border-color:var(--accent)}
 .sfr-c{color:var(--gold)}
 .seal-c{color:var(--green)}
 .enh-c{color:var(--crit)}
-.cqa-c{color:var(--blue)}
 .sname{background:transparent;border:none;color:var(--text);font-size:12px;outline:none;width:100%;font-family:'Sarabun',sans-serif}
 .rm-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;line-height:1;transition:color .2s}
 .rm-btn:hover{color:var(--red)}
 .add-btn{width:100%;padding:7px;background:transparent;border:1px dashed var(--border2);border-radius:3px;color:var(--accent);font-size:11px;font-family:'Cinzel',serif;letter-spacing:1px;cursor:pointer;transition:all .2s;margin-top:5px}
 .add-btn:hover{background:rgba(200,169,110,0.05)}
-
-/* Calc btn */
 .calc-btn{width:100%;padding:12px;background:linear-gradient(135deg,rgba(200,169,110,0.2),rgba(200,169,110,0.1));border:1px solid var(--border2);border-radius:3px;color:var(--accent);font-family:'Cinzel',serif;font-size:14px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:all .2s;margin:14px 0}
 .calc-btn:hover{background:linear-gradient(135deg,rgba(200,169,110,0.3),rgba(200,169,110,0.15));box-shadow:0 0 20px rgba(200,169,110,0.15)}
 .calc-btn:active{transform:scale(0.99)}
-
-/* Results */
 .results-panel{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;padding:18px;margin-bottom:12px}
 .rtitle{font-family:'Cinzel',serif;font-size:10px;font-weight:600;letter-spacing:2px;color:var(--text2);margin-bottom:12px;text-transform:uppercase}
 .amp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px}
@@ -94,7 +78,6 @@ select{color:var(--text);cursor:pointer}
 .amp-card .av{font-family:'Cinzel',serif;font-size:14px;font-weight:700;color:var(--accent)}
 .amp-card.vok{border-color:rgba(82,192,122,0.25)}
 .amp-card.vok .av{color:var(--green)}
-
 .skill-block{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px;margin-bottom:8px}
 .sbn{font-family:'Cinzel',serif;font-size:12px;font-weight:600;letter-spacing:1px;color:var(--gold);margin-bottom:8px}
 .dr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04)}
@@ -104,14 +87,10 @@ select{color:var(--text);cursor:pointer}
 .dv.cl{color:var(--clean)}
 .dv.cr{color:var(--crit)}
 .dv.av{color:var(--green)}
-
 .total-box{background:linear-gradient(135deg,rgba(200,169,110,0.08),rgba(200,169,110,0.04));border:1px solid var(--border2);border-radius:4px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .total-box .tl{font-family:'Cinzel',serif;font-size:11px;color:var(--text2);letter-spacing:1px}
 .total-box .tv{font-family:'Cinzel',serif;font-size:22px;font-weight:700;color:var(--gold);text-shadow:0 0 20px rgba(200,169,110,0.3)}
-
 .divider{border:none;border-top:1px solid var(--border);margin:10px 0}
-
-/* Compare */
 .cmp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:500px){.cmp-grid{grid-template-columns:1fr}}
 .cmp-card{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px}
@@ -120,32 +99,26 @@ select{color:var(--text);cursor:pointer}
 .cmp-card .cd{font-size:11px;margin-top:4px}
 .cw{border-color:rgba(82,192,122,0.4)!important}
 .cl2{border-color:rgba(224,82,82,0.25)!important}
-
-/* Formula */
 .fbox{background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:12px 14px;font-size:11px;color:var(--text2);line-height:2.0;font-family:'Sarabun',monospace;margin-bottom:10px}
 .fbox .fa{color:var(--accent);font-weight:600}
 .fbox .fg{color:var(--gold);font-weight:600}
 .fbox .fc{color:var(--crit);font-weight:600}
 .fbox .fw{color:var(--blue);font-weight:600}
 .fbox .fv{color:var(--green);font-weight:600}
-
 .vbox{background:rgba(82,192,122,0.06);border:1px solid rgba(82,192,122,0.25);border-radius:4px;padding:12px 14px;margin-bottom:10px}
 .vbox .vt{font-family:'Cinzel',serif;font-size:11px;font-weight:700;color:var(--green);margin-bottom:8px;letter-spacing:1px}
 .vrow{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(82,192,122,0.08);font-size:11px}
 .vrow:last-child{border-bottom:none}
 .vl{color:var(--text2)}
 .vv{color:var(--green);font-weight:600}
-
 .note{font-size:10px;color:var(--text3);line-height:1.6;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
-
-/* Card optimizer */
 .card-row{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:3px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border)}
 .card-row.rank1{border-color:rgba(200,169,110,0.5);background:rgba(200,169,110,0.06)}
-.card-row.rank2{border-color:rgba(91,155,213,0.4)}
 .card-row .cn{font-size:12px;color:var(--text)}
 .card-row .ce{font-size:11px;color:var(--text2)}
 .card-row .cs{font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--green)}
-
+.info-box{background:rgba(91,155,213,0.06);border:1px solid rgba(91,155,213,0.25);border-radius:4px;padding:10px 13px;margin-bottom:10px;font-size:11px;color:var(--text2);line-height:1.8}
+.info-box .it{font-size:10px;font-weight:600;color:var(--blue);margin-bottom:5px;letter-spacing:.5px}
 ::-webkit-scrollbar{width:4px}
 ::-webkit-scrollbar-track{background:var(--bg)}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
@@ -158,7 +131,7 @@ select{color:var(--text);cursor:pointer}
   <h1>TOSM DAMAGE CALCULATOR</h1>
   <p>Tree of Savior M — Verified Formula from Real Game Data</p>
   <div class="badges">
-    <span class="badge v">v4.0</span>
+    <span class="badge v">v4.1</span>
     <span class="badge ok">VERIFIED 100% ✓</span>
     <span class="badge ok">Spreadsheet Formula ✓</span>
     <span class="badge ok">No Hidden DR ✓</span>
@@ -187,53 +160,84 @@ select{color:var(--text);cursor:pointer}
     <div class="panel-title">MULTIPLICATIVE LAYERS <span class="ptag">VERIFIED ✓</span></div>
     <div class="irow"><span class="ilabel">Clean Hit +5% ATK<small class="vt">×1.05 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanHit" value="5" class="grn"><span class="unit">%</span></div></div>
     <div class="irow"><span class="ilabel">Clean/Pierce Bonus DMG<small class="vt">×1.17 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanBonus" value="17" class="grn"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">CQA — Close Quarters Archery<small class="vt">×1.25 ใน 3m Multiplicative ✓</small></span><div class="ifield"><select id="cqaOn"><option value="1.25">ใน 3m (×1.25)</option><option value="1.00">นอก 3m (×1.00)</option></select></div></div>
+    <!-- CQA: เพิ่มตัวเลือก "ปิดใช้งาน" -->
+    <div class="irow">
+      <span class="ilabel">CQA — Close Quarters Archery<small class="vt">×1.25 ใน 3m | ปิดหากไม่ใช้งาน</small></span>
+      <div class="ifield">
+        <select id="cqaOn">
+          <option value="1.25">ใน 3m (×1.25)</option>
+          <option value="1.00">นอก 3m (×1.00)</option>
+          <option value="0">ปิดใช้งาน (N/A)</option>
+        </select>
+      </div>
+    </div>
     <div class="irow"><span class="ilabel">DefGate (ศัตรู)<small>Temple 1=1.000 / Temple 10=0.1139</small></span><div class="ifield"><input type="number" id="defGate" value="1.000" step="0.0001"></div></div>
   </div>
 
+  <!-- Skill DMG: ลบ Emblem และ Subweapon ออก -->
   <div class="panel">
     <div class="panel-title">SKILL DMG AMPLIFIER</div>
-    <div class="irow"><span class="ilabel">Skill DMG UP (%)</span><div class="ifield"><input type="number" id="skillDmgUp" value="57.98"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Emblem (%)</span><div class="ifield"><input type="number" id="emblem" value="0"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Subweapon (%)</span><div class="ifield"><input type="number" id="subwep" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Skill DMG UP (%)<small>จากหน้า Status ตัวละคร</small></span><div class="ifield"><input type="number" id="skillDmgUp" value="57.98"><span class="unit">%</span></div></div>
   </div>
 </div>
 
 <div>
+  <!-- Status Amp: ลบ Fellow ออก, แก้คำอธิบาย Element -->
   <div class="panel">
-    <div class="panel-title">STATUS AMPLIFIER<small style="font-size:10px;color:var(--text3);margin-left:6px;font-family:'Sarabun'">(นับเฉพาะ Race/Element ที่ตรง)</small></div>
+    <div class="panel-title">STATUS AMPLIFIER<small style="font-size:10px;color:var(--text3);margin-left:6px;font-family:'Sarabun'">(นับเฉพาะ Race/Type ที่ตรงกับมอนเตอร์)</small></div>
     <div class="irow"><span class="ilabel">Boss DMG UP (%)</span><div class="ifield"><input type="number" id="bossDmg" value="54.06"><span class="unit">%</span></div></div>
     <div class="irow"><span class="ilabel">vs Race (%)</span><div class="ifield"><input type="number" id="raceDmg" value="16.12"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">vs Element (%)<small>นับเฉพาะธาตุที่บอสอ่อนแอ</small></span><div class="ifield"><input type="number" id="eleDmg" value="0"><span class="unit">%</span></div></div>
+    <div class="irow">
+      <span class="ilabel">vs Element (%)<small class="ot">ใส่เฉพาะค่าที่ตรงกับธาตุมอนเตอร์<br>เช่น Ice Enemy DMG เมื่อมอนเตอร์ธาตุน้ำแข็ง</small></span>
+      <div class="ifield"><input type="number" id="eleDmg" value="0"><span class="unit">%</span></div>
+    </div>
     <div class="irow"><span class="ilabel">Normal Enemy DMG (%)<small>ไม่นับกับ Boss</small></span><div class="ifield"><input type="number" id="normalDmg" value="0"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Fellow Bonus (%/คน)</span><div class="ifield"><input type="number" id="fellowPct" value="0"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">จำนวน Fellow (0–8)</span><div class="ifield"><input type="number" id="fellowN" value="0" min="0" max="8"><span class="unit">คน</span></div></div>
   </div>
 
   <div class="panel">
     <div class="panel-title">CONDITIONAL AMPLIFIER <span class="ptag">แยกจาก Status ✓</span></div>
     <div class="irow"><span class="ilabel">Gabija HP>90% (%)</span><div class="ifield"><input type="number" id="gabija" value="0"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Skiaclypse (%/Fellow)<small class="vt">อยู่ใน Conditional ไม่ใช่ Status ✓</small></span><div class="ifield"><input type="number" id="skiaPct" value="0"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Skiaclypse (%/Fellow)<small class="vt">อยู่ใน Conditional ไม่ใช่ Status ✓</small></span><div class="ifield"><input type="number" id="skiaPct" value="2.92"><span class="unit">%</span></div></div>
     <div class="irow"><span class="ilabel">จำนวน Fellow (Skiaclypse)</span><div class="ifield"><input type="number" id="skiaN" value="0" min="0" max="8"><span class="unit">คน</span></div></div>
     <div class="irow"><span class="ilabel">Conditional อื่นๆ (%)</span><div class="ifield"><input type="number" id="condOther" value="0"><span class="unit">%</span></div></div>
   </div>
 
+  <!-- Buff + Attribute: เพิ่มคำอธิบายเสากิล -->
   <div class="panel">
     <div class="panel-title">BUFF + ATTRIBUTE</div>
-    <div class="irow"><span class="ilabel">Buff Amplifier (%)</span><div class="ifield"><input type="number" id="buffAmp" value="1.8"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Attribute Relation<small>Holy/Lightning vs Dark/Ice = 1.5×</small></span><div class="ifield"><input type="number" id="attrRel" value="1.5" step="0.01"><span class="unit">×</span></div></div>
+    <div class="info-box">
+      <div class="it">ℹ เสากิล Laboratory มี 2 ส่วนที่ต่างกัน</div>
+      <b style="color:var(--gold)">Buff Amplifier</b> — ดาเมจเพิ่ม X% <b>ในขณะอยู่ในดันเจี้ยน</b> (ใส่ในช่องด้านล่าง)<br>
+      <b style="color:var(--blue)">Attribute Relation</b> — ดาเมจเพิ่มเมื่อชนะธาตุ X% <b>เพิ่มจาก base 50%</b> ที่มีอยู่แล้ว (ใส่ใน Attribute Relation)
+    </div>
+    <div class="irow">
+      <span class="ilabel">Buff Amplifier (%)<small class="vt">เสากิล — เพิ่มดาเมจในดันเจี้ยน (ใส่ 0 ถ้าไม่ได้อยู่ใน Dungeon)</small></span>
+      <div class="ifield"><input type="number" id="buffAmp" value="0"><span class="unit">%</span></div>
+    </div>
+    <div class="irow">
+      <span class="ilabel">Attribute Relation Base<small class="vt">Base Weakness = 1.50× (ชนะธาตุ)</small></span>
+      <div class="ifield"><input type="number" id="attrRel" value="1.5" step="0.01"><span class="unit">×</span></div>
+    </div>
+    <div class="irow">
+      <span class="ilabel">เสากิลชนะธาตุ (%)<small class="vt">เข้า Buff Amp แยก → บวกกับ Attribute Relation</small></span>
+      <div class="ifield"><input type="number" id="guildAttr" value="0" step="0.1"><span class="unit">%</span></div>
+    </div>
+    <div class="irow">
+      <span class="ilabel" style="color:var(--text3)">Attribute Relation รวม</span>
+      <div class="ifield"><span id="attrRelTotal" style="font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:var(--gold)">1.500×</span></div>
+    </div>
   </div>
 </div>
 </div>
 
+<!-- Skills: ลบ CQA column ออก -->
 <div class="panel">
-  <div class="panel-title">SKILLS <span class="ptag">SFR + SEAL + ENHANCED + CQA override ✓</span></div>
+  <div class="panel-title">SKILLS <span class="ptag">SFR + SEAL + ENHANCED ✓</span></div>
   <div class="skill-head">
     <span>ชื่อสกิล</span>
     <span>SFR (%)</span>
-    <span style="color:var(--seal-c)">Seal (%)</span>
-    <span style="color:var(--enh-c)">Enhanced (%)</span>
-    <span style="color:var(--blue)">CQA override</span>
+    <span style="color:var(--green)">Seal (%)</span>
+    <span style="color:var(--crit)">Enhanced (%)</span>
     <span></span>
   </div>
   <div id="skill-list">
@@ -242,13 +246,13 @@ select{color:var(--text);cursor:pointer}
       <input type="number" class="skill-inp sfr-c" value="1280">
       <input type="number" class="skill-inp seal-c" value="37">
       <input type="number" class="skill-inp enh-c" value="50">
-      <select class="skill-inp cqa-c" style="color:var(--blue)"><option value="">ใช้ค่า Global</option><option value="1.25">ใน 3m ×1.25</option><option value="1.00">นอก 3m ×1.00</option></select>
       <button class="rm-btn" onclick="removeSkill(this)">×</button>
     </div>
   </div>
   <button class="add-btn" onclick="addSkill()">+ ADD SKILL</button>
   <p style="font-size:10px;color:var(--text3);margin-top:7px;line-height:1.7">
-    SFR = Base % &nbsp;|&nbsp; Seal = Legendary Seal % (×Mult) &nbsp;|&nbsp; Enhanced = เสริมกำลัง % (×Mult) &nbsp;|&nbsp; CQA override = ระยะห่างเฉพาะสกิลนี้
+    SFR = Base Skill Factor % &nbsp;|&nbsp; Seal = Legendary Seal Bonus % (×Multiplicative) &nbsp;|&nbsp; Enhanced = เสริมกำลัง % (×Multiplicative)<br>
+    Emblem / Subweapon Skill DMG — ใส่ใน SFR หรือ Skill DMG UP ในหน้า Status ได้เลย
   </p>
 </div>
 
@@ -317,24 +321,24 @@ select{color:var(--text);cursor:pointer}
 <div id="tab-cards" class="tab-content">
 <div class="panel">
   <div class="panel-title">CARD SLOT OPTIMIZER</div>
-  <p style="font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6">คำนวณผลต่อ +1% ของแต่ละ Amplifier จากสถานะปัจจุบัน เพื่อเปรียบเทียบว่าการ์ดไหนคุ้มกว่า</p>
-
+  <p style="font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6">คำนวณผลต่อ +1% ของแต่ละ Amplifier เพื่อเปรียบเทียบว่าการ์ดไหนคุ้มกว่า</p>
   <div class="rtitle">ผลต่อ +1% (Natural DR)</div>
   <div id="dr-analysis"></div>
-
   <div class="divider"></div>
   <div class="rtitle">เพิ่มการ์ดเพื่อเปรียบเทียบ</div>
   <div id="card-list">
     <div class="card-row" style="background:var(--bg4);border-style:dashed">
-      <div style="display:grid;grid-template-columns:1fr 120px 80px;gap:8px;align-items:center;width:100%">
-        <input type="text" value="Diena Card" style="background:transparent;border:none;color:var(--text);font-size:12px;outline:none">
+      <div style="display:grid;grid-template-columns:1fr 120px 80px 26px;gap:8px;align-items:center;width:100%">
+        <!-- ข้อ 6: แก้ไขชื่อการ์ดได้ -->
+        <input type="text" value="Diena Card" style="background:var(--bg3);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:12px;padding:4px 7px;outline:none" placeholder="ชื่อการ์ด">
         <select style="font-size:11px" class="card-amp-sel">
           <option value="skill">Skill DMG</option>
           <option value="status">Status Amp</option>
           <option value="cond">Conditional</option>
           <option value="atk">ATK</option>
         </select>
-        <input type="number" value="8.08" style="width:70px;font-size:12px;text-align:right" class="card-val">
+        <input type="number" value="8.08" style="width:70px;font-size:12px;text-align:right;background:var(--bg4);border:1px solid var(--border);border-radius:3px;color:var(--text);padding:4px 6px;outline:none" class="card-val">
+        <button class="rm-btn" onclick="this.closest('.card-row').remove()">×</button>
       </div>
     </div>
   </div>
@@ -347,28 +351,37 @@ select{color:var(--text);cursor:pointer}
 <!-- FORMULA TAB -->
 <div id="tab-formula" class="tab-content">
 <div class="panel">
-  <div class="panel-title">VERIFIED FORMULA v4.0</div>
+  <div class="panel-title">VERIFIED FORMULA v4.1</div>
   <div class="fbox">
 <span class="fg">── FINAL DAMAGE (Spreadsheet Formula) ──</span><br>
 Damage = (<span class="fa">CleanATK</span> + <span class="fc">CRI_DMG</span>) × <span class="fg">SFR_seal</span> × <span class="fc">Enhanced</span> × <span class="fa">TotalAmp</span> × <span class="fw">CQA</span> × DefGate<br><br>
 <span class="fg">── ATTACK BASE ──</span><br>
-<span class="fa">CleanATK</span> = MaxATK × (1 + CleanHit%) × (1 + CleanBonus%)<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= MaxATK × 1.05 × 1.17<br>
-<span class="fc">CRI_DMG</span> = CRI_DMG_Value (บวกเข้า ATK โดยตรง ✓ Spreadsheet)<br><br>
+<span class="fa">CleanATK</span> = MaxATK × (1 + 5%) × (1 + 17%) = MaxATK × 1.05 × 1.17<br>
+<span class="fc">CRI_DMG</span>  = CRI_DMG_Value (บวกเข้า ATK โดยตรง ✓)<br><br>
 <span class="fg">── SKILL FACTOR ──</span><br>
 <span class="fg">SFR_seal</span> = BaseSFR% × (1 + Seal%)<br>
 <span class="fc">Enhanced</span> = (1 + Enhanced%)  ← Multiplicative แยก ✓<br><br>
 <span class="fg">── TOTAL AMP ──</span><br>
 <span class="fa">TotalAmp</span> = SkillDMGAmp × StatusAmp × <span class="fv">CondAmp</span> × BuffAmp × AttrRel × CleanHit × CleanBonus<br><br>
-SkillDMGAmp = 1 + (SkillDMGUP + Emblem + Subwep)%<br>
-StatusAmp &nbsp;&nbsp;= 1 + (Boss + Race + Element + Fellow×N)%<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">ไม่นับ Normal Enemy กับ Boss</span><br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">ไม่นับ Element ที่ไม่ตรง Weakness</span><br>
-<span class="fv">CondAmp</span> &nbsp;&nbsp;&nbsp;= 1 + (Gabija + <span class="fv">Skiaclypse×Fellow</span> + Other)%<br>
-&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fv">Skiaclypse อยู่ใน Conditional ไม่ใช่ Status ✓</span><br>
-BuffAmp &nbsp;&nbsp;&nbsp;&nbsp;= 1 + Buff%<br>
-AttrRel &nbsp;&nbsp;&nbsp;&nbsp;= 1.50× (ชนะธาตุ)<br><br>
-<span class="fw">CQA</span> = ×1.25 ใน 3m / ×1.00 นอก 3m  ← Multiplicative แยก ✓
+SkillDMGAmp = 1 + SkillDMGUP%<br>
+StatusAmp   = 1 + (Boss + Race + <span class="fc">Element ที่ตรงกับธาตุมอนเตอร์</span> + Normal*)%<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">*Normal Enemy ไม่นับกับ Boss</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fc">Element ใส่เฉพาะธาตุที่ตรงกับมอนเตอร์ เช่น Ice DMG เมื่อมอน Ice</span><br>
+<span class="fv">CondAmp</span>   = 1 + (Gabija + <span class="fv">Skiaclypse×Fellow</span> + Other)%<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;← <span class="fv">Skiaclypse อยู่ใน Conditional ไม่ใช่ Status ✓</span><br>
+BuffAmp     = 1 + Buff% <span class="fg">(เสากิล — ดาเมจเพิ่มในดันเจี้ยน)</span><br>
+AttrRel     = 1.50× base + <span class="fg">เสากิลเพิ่มชนะธาตุ</span> (บวกเพิ่มจาก 1.50)<br>
+<span class="fw">CQA</span>       = ×1.25 ใน 3m / ×1.00 นอก 3m / ปิดถ้าไม่ใช้
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-title">สรุปเสากิล Laboratory</div>
+  <div class="info-box">
+    <div class="it">เสากิลมี 3 Effect แยกกัน</div>
+    <b style="color:var(--green)">1. ATK +X%</b> — แสดงผลใน Status ตัวละครโดยตรง<br>
+    <b style="color:var(--blue)">2. ชนะธาตุ +X%</b> — เข้า <b>Attribute Relation</b> (บวกเพิ่มจาก base 1.50×)<br>
+    <b style="color:var(--gold)">3. ดาเมจในดันเจี้ยน +X%</b> — เข้า <b>Buff Amplifier</b> (แยกจาก Status ทุกตัว)
   </div>
 </div>
 
@@ -383,7 +396,9 @@ AttrRel &nbsp;&nbsp;&nbsp;&nbsp;= 1.50× (ชนะธาตุ)<br><br>
 <span class="fv">✓</span> CQA ×1.25 เป็น Multiplicative แยก<br>
 <span class="fv">✓</span> Skiaclypse อยู่ใน Conditional Amp ไม่ใช่ Status Amp<br>
 <span class="fv">✓</span> Normal Enemy DMG ไม่นับกับ Boss<br>
+<span class="fv">✓</span> Element DMG นับเฉพาะที่ตรงกับธาตุมอนเตอร์เท่านั้น<br>
 <span class="fv">✓</span> PEN = โอกาสเกิด Pierce เท่านั้น ไม่มีผลต่อ Multiplier<br>
+<span class="fv">✓</span> Buff Amplifier = เสากิล ดาเมจในดันเจี้ยน (แยกจาก Attribute Relation)<br>
 <span class="fc">✗</span> Pondering "Def Gate not count on Critical" — ผิดพลาด<br>
 <span class="fc">✗</span> PEN Effectiveness เป็น Multiplier — ผิดพลาด
   </div>
@@ -391,28 +406,27 @@ AttrRel &nbsp;&nbsp;&nbsp;&nbsp;= 1.50× (ชนะธาตุ)<br><br>
 
 <div class="vbox">
   <div class="vt">VERIFIED FROM REAL GAME DATA</div>
-  <div class="vrow"><span class="vl">Base (ไม่มีบัพ, ไม่มีการ์ด) Temple 1</span><span class="vv">0.003% accuracy</span></div>
-  <div class="vrow"><span class="vl">+ Solcom Card Temple 1 & 10</span><span class="vv">0.004–0.033%</span></div>
-  <div class="vrow"><span class="vl">+ Boss+Dark Card Temple 1 & 10</span><span class="vv">0.002–0.034%</span></div>
-  <div class="vrow"><span class="vl">DR Pattern — Skill DMG 4 จุด</span><span class="vv">Linear ✓ No Hidden DR</span></div>
-  <div class="vrow"><span class="vl">DR Pattern — Status Amp (Race+Boss)</span><span class="vv">Linear ✓ No Hidden DR</span></div>
+  <div class="vrow"><span class="vl">Base Temple 1 & 10</span><span class="vv">±0.003%</span></div>
+  <div class="vrow"><span class="vl">+ Solcom Card</span><span class="vv">±0.033%</span></div>
+  <div class="vrow"><span class="vl">+ Boss+Dark Card</span><span class="vv">±0.034%</span></div>
+  <div class="vrow"><span class="vl">DR Pattern — No Hidden DR</span><span class="vv">Linear ✓</span></div>
 </div>
 </div>
 
-</div><!-- end wrap -->
+</div>
 
 <script>
-function switchTab(e,n){
+function switchTab(e,nm){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   e.target.classList.add('active');
-  document.getElementById('tab-'+n).classList.add('active');
-  if(n==='cards') updateDRAnalysis();
+  document.getElementById('tab-'+nm).classList.add('active');
+  if(nm==='cards') updateDRAnalysis();
 }
 
 function addSkill(){
   var d=document.createElement('div');d.className='skill-row';
-  d.innerHTML='<input type="text" class="sname" value="New Skill"><input type="number" class="skill-inp sfr-c" value="100"><input type="number" class="skill-inp seal-c" value="0"><input type="number" class="skill-inp enh-c" value="0"><select class="skill-inp cqa-c" style="color:var(--blue)"><option value="">Global</option><option value="1.25">ใน 3m ×1.25</option><option value="1.00">นอก 3m ×1.00</option></select><button class="rm-btn" onclick="removeSkill(this)">×</button>';
+  d.innerHTML='<input type="text" class="sname" value="New Skill"><input type="number" class="skill-inp sfr-c" value="100"><input type="number" class="skill-inp seal-c" value="0"><input type="number" class="skill-inp enh-c" value="0"><button class="rm-btn" onclick="removeSkill(this)">×</button>';
   document.getElementById('skill-list').appendChild(d);
 }
 function removeSkill(b){
@@ -424,6 +438,12 @@ function removeSkill(b){
 function n(id){return parseFloat(document.getElementById(id).value)||0}
 function fmt(v){return Math.round(v).toLocaleString()}
 
+function getCQA(){
+  var v=document.getElementById('cqaOn').value;
+  if(v==='0') return 1.0; // ปิดใช้งาน = ไม่มีผล
+  return parseFloat(v)||1.0;
+}
+
 function getAmps(ov){
   ov=ov||{};
   var maxAtk=(ov.maxAtk!==undefined?ov.maxAtk:n('maxAtk'));
@@ -432,22 +452,22 @@ function getAmps(ov){
   var criMiss=1-criRate;
   var cleanH=1+n('cleanHit')/100;
   var cleanB=1+n('cleanBonus')/100;
-  var cqaGlobal=parseFloat(document.getElementById('cqaOn').value);
+  var cqaGlobal=getCQA();
   var defGate=n('defGate');
-
   var cleanATK=maxAtk*cleanH*cleanB;
   var critATK=cleanATK+criDmg;
-
   var skillDmgUp=n('skillDmgUp')+(ov.skillExtra||0);
-  var sdamp=1+(skillDmgUp+n('emblem')+n('subwep'))/100;
+  var sdamp=1+skillDmgUp/100;
   var statusExtra=ov.statusExtra||0;
-  var statusAmp=1+(n('bossDmg')+n('raceDmg')+n('eleDmg')+n('fellowPct')*n('fellowN')+statusExtra)/100;
+  var statusAmp=1+(n('bossDmg')+n('raceDmg')+n('eleDmg')+n('normalDmg')+statusExtra)/100;
   var condExtra=ov.condExtra||0;
   var condAmp=1+(n('gabija')+n('skiaPct')*n('skiaN')+n('condOther')+condExtra)/100;
   var buffAmp=1+n('buffAmp')/100;
-  var attrRel=n('attrRel');
+  var attrRel=n('attrRel')+(n('guildAttr')/100);
+  // แสดงค่า Attribute Relation รวม
+  var el=document.getElementById('attrRelTotal');
+  if(el) el.textContent=attrRel.toFixed(3)+'×';
   var totalAmp=sdamp*statusAmp*condAmp*buffAmp*attrRel*cleanH*cleanB;
-
   return{maxAtk,criDmg,criRate,criMiss,cleanH,cleanB,cqaGlobal,defGate,cleanATK,critATK,sdamp,statusAmp,condAmp,buffAmp,attrRel,totalAmp};
 }
 
@@ -455,8 +475,7 @@ function calcSkillDmg(v,row){
   var sfr=parseFloat(row.querySelector('.sfr-c').value)/100;
   var seal=1+(parseFloat(row.querySelector('.seal-c').value)/100);
   var enh=1+(parseFloat(row.querySelector('.enh-c').value)/100);
-  var cqaOv=row.querySelector('.cqa-c').value;
-  var cqa=cqaOv?parseFloat(cqaOv):v.cqaGlobal;
+  var cqa=v.cqaGlobal;
   var sfrFull=sfr*seal*enh;
   var nonCrit=v.cleanATK*sfrFull*v.totalAmp*cqa*v.defGate;
   var critHit=v.critATK*sfrFull*v.totalAmp*cqa*v.defGate;
@@ -466,6 +485,7 @@ function calcSkillDmg(v,row){
 
 function calculate(){
   var v=getAmps();
+  var cqaLabel=document.getElementById('cqaOn').value==='0'?'ปิดใช้งาน':document.getElementById('cqaOn').value==='1.25'?'ใน 3m ×1.25':'นอก 3m ×1.00';
   document.getElementById('r-fatk').textContent=fmt(v.cleanATK);
   document.getElementById('r-critfatk').textContent=fmt(v.critATK);
   document.getElementById('r-sdamp').textContent=v.sdamp.toFixed(4)+'×';
@@ -474,7 +494,6 @@ function calculate(){
   document.getElementById('r-buff').textContent=v.buffAmp.toFixed(4)+'×';
   document.getElementById('r-attr').textContent=v.attrRel.toFixed(2)+'×';
   document.getElementById('r-tamp').textContent=v.totalAmp.toFixed(4)+'×';
-
   var cont=document.getElementById('skill-results');
   cont.innerHTML='';
   var grand=0;
@@ -483,15 +502,14 @@ function calculate(){
     var s=calcSkillDmg(v,row);
     grand+=s.expected;
     var b=document.createElement('div');b.className='skill-block';
-    b.innerHTML=`<div class="sbn">${name} <span style="font-size:10px;color:var(--text2);font-weight:400">SFR_eff ${(s.sfrFull*100).toFixed(1)}% | CQA ×${s.cqa}</span></div>
+    b.innerHTML=`<div class="sbn">${name} <span style="font-size:10px;color:var(--text2);font-weight:400">SFR_eff ${(s.sfrFull*100).toFixed(1)}% | CQA ${cqaLabel}</span></div>
     <div class="dr"><span class="dl">Non-Crit (CleanHit)</span><span class="dv cl">${fmt(s.nonCrit)}</span></div>
     <div class="dr"><span class="dl">Critical Hit</span><span class="dv cr">${fmt(s.critHit)}</span></div>
     <div class="dr"><span class="dl">Expected Avg (CRI ${(v.criRate*100).toFixed(1)}%)</span><span class="dv av">${fmt(s.expected)}</span></div>`;
     cont.appendChild(b);
   });
-
   document.getElementById('r-grand').textContent=fmt(grand);
-  document.getElementById('r-note').textContent=`DefGate ×${n('defGate').toFixed(4)} | TotalAmp ×${v.totalAmp.toFixed(4)} | CQA ${parseFloat(document.getElementById('cqaOn').value)===1.25?'ใน 3m':'นอก 3m'}`;
+  document.getElementById('r-note').textContent=`DefGate ×${n('defGate').toFixed(4)} | TotalAmp ×${v.totalAmp.toFixed(4)} | CQA: ${cqaLabel}`;
   document.getElementById('results').style.display='block';
 }
 
@@ -526,20 +544,22 @@ function compareCalc(){
 
 function updateDRAnalysis(){
   var v=getAmps();
-  var drSkill=(1/v.sdamp*100).toFixed(3);
-  var drStatus=(1/v.statusAmp*100).toFixed(3);
-  var drCond=(1/v.condAmp*100).toFixed(3);
   var el=document.getElementById('dr-analysis');
   el.innerHTML=`
-  <div class="card-row"><span class="cn">Skill DMG Amp</span><span class="ce">Base ${((v.sdamp-1)*100).toFixed(2)}% → ${v.sdamp.toFixed(4)}×</span><span class="cs">+${drSkill}% per +1%</span></div>
-  <div class="card-row"><span class="cn">Status Amp</span><span class="ce">Base ${((v.statusAmp-1)*100).toFixed(2)}% → ${v.statusAmp.toFixed(4)}×</span><span class="cs">+${drStatus}% per +1%</span></div>
-  <div class="card-row"><span class="cn">Conditional Amp</span><span class="ce">Base ${((v.condAmp-1)*100).toFixed(2)}% → ${v.condAmp.toFixed(4)}×</span><span class="cs">+${drCond}% per +1%</span></div>
+  <div class="card-row"><span class="cn">Skill DMG Amp</span><span class="ce">Base ${((v.sdamp-1)*100).toFixed(2)}% → ${v.sdamp.toFixed(4)}×</span><span class="cs">+${(1/v.sdamp*100).toFixed(3)}% per +1%</span></div>
+  <div class="card-row"><span class="cn">Status Amp</span><span class="ce">Base ${((v.statusAmp-1)*100).toFixed(2)}% → ${v.statusAmp.toFixed(4)}×</span><span class="cs">+${(1/v.statusAmp*100).toFixed(3)}% per +1%</span></div>
+  <div class="card-row"><span class="cn">Conditional Amp</span><span class="ce">Base ${((v.condAmp-1)*100).toFixed(2)}% → ${v.condAmp.toFixed(4)}×</span><span class="cs">+${(1/v.condAmp*100).toFixed(3)}% per +1%</span></div>
   <div class="card-row rank1"><span class="cn">ATK</span><span class="ce">ไม่มี DR</span><span class="cs">+1.000% per +1%</span></div>`;
 }
 
 function addCardRow(){
   var d=document.createElement('div');d.className='card-row';d.style.cssText='background:var(--bg4);border-style:dashed';
-  d.innerHTML=`<div style="display:grid;grid-template-columns:1fr 120px 80px 26px;gap:8px;align-items:center;width:100%"><input type="text" value="New Card" style="background:transparent;border:none;color:var(--text);font-size:12px;outline:none"><select style="font-size:11px" class="card-amp-sel"><option value="skill">Skill DMG</option><option value="status">Status Amp</option><option value="cond">Conditional</option><option value="atk">ATK</option></select><input type="number" value="0" style="width:70px;font-size:12px;text-align:right" class="card-val"><button class="rm-btn" onclick="this.closest('.card-row').remove()">×</button></div>`;
+  d.innerHTML=`<div style="display:grid;grid-template-columns:1fr 120px 80px 26px;gap:8px;align-items:center;width:100%">
+    <input type="text" value="New Card" style="background:var(--bg3);border:1px solid var(--border);border-radius:3px;color:var(--text);font-size:12px;padding:4px 7px;outline:none" placeholder="ชื่อการ์ด">
+    <select style="font-size:11px" class="card-amp-sel"><option value="skill">Skill DMG</option><option value="status">Status Amp</option><option value="cond">Conditional</option><option value="atk">ATK</option></select>
+    <input type="number" value="0" style="width:70px;font-size:12px;text-align:right;background:var(--bg4);border:1px solid var(--border);border-radius:3px;color:var(--text);padding:4px 6px;outline:none" class="card-val">
+    <button class="rm-btn" onclick="this.closest('.card-row').remove()">×</button>
+  </div>`;
   document.getElementById('card-list').appendChild(d);
 }
 
@@ -547,9 +567,13 @@ function calcCards(){
   var v=getAmps();
   var results=[];
   document.querySelectorAll('#card-list .card-row').forEach(row=>{
-    var name=row.querySelector('input[type=text]').value;
-    var amp=row.querySelector('.card-amp-sel').value;
-    var val=parseFloat(row.querySelector('.card-val').value)||0;
+    var nameEl=row.querySelector('input[type=text]');
+    var ampEl=row.querySelector('.card-amp-sel');
+    var valEl=row.querySelector('.card-val');
+    if(!nameEl||!ampEl||!valEl) return;
+    var name=nameEl.value;
+    var amp=ampEl.value;
+    var val=parseFloat(valEl.value)||0;
     var effect=0;
     if(amp==='skill') effect=val*(1/v.sdamp);
     else if(amp==='status') effect=val*(1/v.statusAmp);
@@ -558,7 +582,8 @@ function calcCards(){
     results.push({name,amp,val,effect});
   });
   results.sort((a,b)=>b.effect-a.effect);
-  var cont=document.getElementById('card-results');cont.innerHTML='<div class="divider"></div><div class="rtitle">RANKING — Best Cards to Equip</div>';
+  var cont=document.getElementById('card-results');
+  cont.innerHTML='<div class="divider"></div><div class="rtitle">RANKING — Best Cards to Equip</div>';
   results.forEach((r,i)=>{
     var cls=i===0?'rank1':'';
     var ampLabel=r.amp==='skill'?'Skill DMG':r.amp==='status'?'Status':r.amp==='cond'?'Conditional':'ATK';
@@ -569,6 +594,16 @@ function calcCards(){
 }
 
 calculate();
+
+// Live update Attribute Relation รวม
+['attrRel','guildAttr'].forEach(id=>{
+  var el=document.getElementById(id);
+  if(el) el.addEventListener('input',function(){
+    var v=n('attrRel')+(n('guildAttr')/100);
+    var t=document.getElementById('attrRelTotal');
+    if(t) t.textContent=v.toFixed(3)+'×';
+  });
+});
 </script>
 </body>
 </html>
