@@ -159,7 +159,8 @@ select{color:var(--text);cursor:pointer}
   <div class="panel">
     <div class="panel-title">MULTIPLICATIVE LAYERS <span class="ptag">VERIFIED ✓</span></div>
     <div class="irow"><span class="ilabel">Clean Hit +5% ATK<small class="vt">×1.05 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanHit" value="5" class="grn"><span class="unit">%</span></div></div>
-    <div class="irow"><span class="ilabel">Clean/Pierce Bonus DMG<small class="vt">×1.17 Multiplicative ✓</small></span><div class="ifield"><input type="number" id="cleanBonus" value="17" class="grn"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">Clean/Pierce Bonus DMG<small class="vt">×1.17 Multiplicative ✓ (จากหน้า Status)</small></span><div class="ifield"><input type="number" id="cleanBonus" value="17" class="grn"><span class="unit">%</span></div></div>
+    <div class="irow"><span class="ilabel">CleanHit Bonus จากอาวุธ (%)<small>Fixed Option อาวุธ — ไม่แสดงใน Status</small></span><div class="ifield"><input type="number" id="cleanWeapon" value="0" class="grn"><span class="unit">%</span></div></div>
     <!-- CQA: เพิ่มตัวเลือก "ปิดใช้งาน" -->
     <div class="irow">
       <span class="ilabel">CQA — Close Quarters Archery<small class="vt">×1.25 ใน 3m | ปิดหากไม่ใช้งาน</small></span>
@@ -452,9 +453,10 @@ function getAmps(ov){
   var criMiss=1-criRate;
   var cleanH=1+n('cleanHit')/100;
   var cleanB=1+n('cleanBonus')/100;
+  var cleanW=1+n('cleanWeapon')/100;
   var cqaGlobal=getCQA();
   var defGate=n('defGate');
-  var cleanATK=maxAtk*cleanH*cleanB;
+  var cleanATK=maxAtk*cleanH*cleanB*cleanW;
   var critATK=cleanATK+criDmg;
   var skillDmgUp=n('skillDmgUp')+(ov.skillExtra||0);
   var sdamp=1+skillDmgUp/100;
@@ -467,8 +469,8 @@ function getAmps(ov){
   // แสดงค่า Attribute Relation รวม
   var el=document.getElementById('attrRelTotal');
   if(el) el.textContent=attrRel.toFixed(3)+'×';
-  var totalAmp=sdamp*statusAmp*condAmp*buffAmp*attrRel*cleanH*cleanB;
-  return{maxAtk,criDmg,criRate,criMiss,cleanH,cleanB,cqaGlobal,defGate,cleanATK,critATK,sdamp,statusAmp,condAmp,buffAmp,attrRel,totalAmp};
+  var totalAmp=sdamp*statusAmp*condAmp*buffAmp*attrRel*cleanH*cleanB*cleanW;
+  return{maxAtk,criDmg,criRate,criMiss,cleanH,cleanB,cleanW,cqaGlobal,defGate,cleanATK,critATK,sdamp,statusAmp,condAmp,buffAmp,attrRel,totalAmp};
 }
 
 function calcSkillDmg(v,row){
